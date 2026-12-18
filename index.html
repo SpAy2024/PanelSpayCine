@@ -1284,6 +1284,168 @@ button:disabled {
 }
 
 
+
+/* ===== MENÚ LATERAL SPAYCINE ===== */
+
+#mainContent {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+}
+
+.sidebar-spay {
+    width: 245px;
+    min-width: 245px;
+    min-height: 100vh;
+    background: #0b0b0b;
+    border-right: 1px solid #292929;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-sizing: border-box;
+    z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 35px;
+}
+
+.brand-icon {
+    background: #e50914;
+    color: white;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.sidebar-brand strong {
+    display: block;
+    color: white;
+    letter-spacing: 2px;
+    font-size: 17px;
+}
+
+.sidebar-brand small {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.sidebar-label {
+    color: #777;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    padding: 0 12px 15px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #aaa;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.sidebar-link span {
+    font-size: 21px;
+    width: 22px;
+    text-align: center;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #241014;
+    color: white;
+}
+
+.sidebar-link.active {
+    border-left: 3px solid #e50914;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-bottom small {
+    display: block;
+    color: #666;
+    padding: 20px 12px 0;
+}
+
+.logout-link:hover {
+    background: #351014;
+    color: #ff5555;
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 800px) {
+    #mainContent {
+        flex-direction: column;
+    }
+
+    .sidebar-spay {
+        width: 100%;
+        min-width: 100%;
+        min-height: auto;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-label {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar-link {
+        min-width: max-content;
+        width: auto;
+    }
+
+    .sidebar-bottom {
+        margin-top: 10px;
+    }
+
+    .sidebar-bottom small {
+        display: none;
+    }
+}
+
+
   </style>
 
 
@@ -1302,6 +1464,49 @@ button:disabled {
     
     <!-- Contenido principal (visible después del login) -->
     <div class="content" id="mainContent" style="display: none;">
+
+
+<aside class="sidebar-spay">
+    <div class="sidebar-brand">
+        <span class="brand-icon">S</span>
+        <div>
+            <strong>SPAYCINE</strong>
+            <small>ADMIN PANEL</small>
+        </div>
+    </div>
+
+    <div class="sidebar-label">MENÚ PRINCIPAL</div>
+
+    <nav class="sidebar-nav">
+        <button class="sidebar-link active" onclick="irASeccion('inicio', this)">
+            <span>⌂</span> Inicio
+        </button>
+
+        <button class="sidebar-link" onclick="irASeccion('agregar', this)">
+            <span>＋</span> Agregar película
+        </button>
+
+        <button class="sidebar-link" onclick="irASeccion('buscar', this)">
+            <span>⌕</span> Buscar películas
+        </button>
+
+        <button class="sidebar-link" onclick="irASeccion('catalogo', this)">
+            <span>▤</span> Catálogo
+        </button>
+
+        <button class="sidebar-link" onclick="irASeccion('estadisticas', this)">
+            <span>▥</span> Estadísticas
+        </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <button class="sidebar-link logout-link" onclick="cerrarSesion()">
+            <span>↪</span> Cerrar sesión
+        </button>
+        <small>PanelSpayCine v1.0</small>
+    </div>
+</aside>
+
       
       <!-- Contador de nodos -->
       <div class="section">
@@ -2209,6 +2414,36 @@ async function iniciarSesionGoogle() {
         cargarNodos();
       }
     });
+
+  
+function irASeccion(seccion, boton) {
+    const destinos = {
+        inicio: 'lastNode',
+        agregar: 'numeroNodo',
+        buscar: 'searchInput',
+        catalogo: 'nodesList',
+        estadisticas: 'totalNodes'
+    };
+
+    const destino = document.getElementById(destinos[seccion]);
+
+    if (destino) {
+        destino.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    }
+
+    document.querySelectorAll('.sidebar-link').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    if (boton) {
+        boton.classList.add('active');
+    }
+}
+
+
   </script>
 </body>
 </html>
