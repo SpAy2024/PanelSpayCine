@@ -213,7 +213,7 @@
     <div class="modal">
       <div class="modal-head"><h2>Editar película</h2><button class="close-x" onclick="cerrarModal()">×</button></div>
       <div class="form-grid">
-        <div class="field"><label for="editNumeroNodo">Número de nodo</label><input id="editNumeroNodo" type="number" min="1"></div>
+        <div class="field"><label for="editNumeroNodo">Número de nodo</label><input id="editNumeroNodo" type="number" step="1"></div>
         <div class="field"><label for="editIdPelicula">ID TMDB</label><input id="editIdPelicula" type="number" min="1"></div>
         <div class="field full"><label for="editCalidad">Calidad</label><input id="editCalidad" type="text"></div>
       </div>
@@ -642,30 +642,97 @@ async function guardarNodo() {
       nodoActual = null;
     }
 
-    async function actualizarNodo() {
-      if (!currentUser || !nodoActual) return;
-      const nuevoNumero = document.getElementById("editNumeroNodo").value.trim();
-      const id = document.getElementById("editIdPelicula").value.trim();
-      const calidad = document.getElementById("editCalidad").value.trim();
-      if (!nuevoNumero || Number(nuevoNumero)<1 || !id || !calidad) return mostrarMensaje("editMessage","Completa todos los campos.","error");
-      try {
-        const movieData = await obtenerDatosPelicula(id);
+    
+async function actualizarNodo() {
+    if (!currentUser || !nodoActual) return;
+
+    const campoNumero = document.getElementById("editNumeroNodo");
+    const campoId = document.getElementById("editIdPelicula");
+    const campoCalidad = document.getElementById("editCalidad");
+
+    const nuevoNumero = campoNumero.value.trim();
+    const id = campoId.value.trim();
+    const calidad = campoCalidad.value.trim();
+
+    const numeroNumerico = Number(nuevoNumero);
+    const idNumerico = Number(id);
+
+    // Permitir nodos positivos y negativos, excepto cero
+    if (
+        nuevoNumero === "" ||
+        !Number.isSafeInteger(numeroNumerico) ||
+        numeroNumerico === 0
+    ) {
+        return mostrarMensaje(
+            "editMessage",
+            "Introduce un número de nodo válido.",
+            "error"
+        );
+    }
+
+    if (
+        id === "" ||
+        !Number.isSafeInteger(idNumerico) ||
+        idNumerico < 1
+    ) {
+        return mostrarMensaje(
+            "editMessage",
+            "Introduce un ID TMDB válido.",
+            "error"
+        );
+    }
+
+    if (!calidad) {
+        return mostrarMensaje(
+            "editMessage",
+            "Introduce la calidad o servidor.",
+            "error"
+        );
+    }
+
+    try {
+        const movieData = await obtenerDatosPelicula(idNumerico);
+
         const datos = {
-          Id:Number(id), Calidad:calidad, Titulo:movieData.title || "Desconocido",
-          Poster:movieData.poster_path || null, Usuario:currentUser.uid,
-          Email:currentUser.email || "", Fecha:new Date().toISOString()
+            Id: idNumerico,
+            Calidad: calidad,
+            Titulo: movieData.title || "Desconocido",
+            Poster: movieData.poster_path || null,
+            Usuario: currentUser.uid,
+            Email: currentUser.email || "",
+            Fecha: new Date().toISOString()
         };
+
         const updates = {};
-        updates["NuevaPeli/" + nuevoNumero] = datos;
-        if (String(nuevoNumero) !== String(nodoActual)) updates["NuevaPeli/" + nodoActual] = null;
+
+        updates["NuevaPeli/" + numeroNumerico] = datos;
+
+        if (String(numeroNumerico) !== String(nodoActual)) {
+            updates["NuevaPeli/" + nodoActual] = null;
+        }
+
         await db.ref().update(updates);
+
         cerrarModal();
         await cargarNodos();
-        mostrarMensaje("mensajeEstado","Película actualizada correctamente.","success");
-      } catch(error) {
-        mostrarMensaje("editMessage",error.message || "No se pudo actualizar.","error");
-      }
+
+        mostrarMensaje(
+            "mensajeEstado",
+            "¡Película actualizada correctamente!",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Error al actualizar:", error);
+
+        mostrarMensaje(
+            "editMessage",
+            error.message || "No se pudo actualizar.",
+            "error"
+        );
     }
+}
+
 
     async function eliminarNodo() {
       if (!currentUser || !nodoActual) return;
