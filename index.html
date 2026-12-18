@@ -807,11 +807,17 @@
           <input type="password" id="password" placeholder="Tu contraseña">
         </div>
         
-        <div class="buttons-container">
-          <button class="btn-primary" onclick="iniciarSesion()">
-            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
-          </button>
-        </div>
+        
+<div class="buttons-container">
+  <button class="btn-primary" type="button" onclick="iniciarSesion()">
+    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+  </button>
+
+  <button class="btn-secondary" type="button" onclick="iniciarSesionGoogle()">
+    <i class="fab fa-google"></i> Continuar con Google
+  </button>
+</div>
+
         
         <div class="message" id="loginMessage"></div>
       </div>
@@ -865,15 +871,19 @@
 
   <script>
     // CONFIG FIREBASE
-    const firebaseConfig = {
-      apiKey: "AIzaSyBp4gZA58XD7lkI1_yfg30bpPa1xL8lcLQ",
-      authDomain: "app-animes-63d30.firebaseapp.com",
-      databaseURL: "https://app-animes-63d30-default-rtdb.firebaseio.com/",
-      projectId: "app-animes-63d30",
-      storageBucket: "app-animes-63d30.appspot.com",
-      messagingSenderId: "378450975564",
-      appId: "1:378450975564:android:b4dc939673dad14a074de9"
-    };
+    // CONFIG FIREBASE WEB
+const firebaseConfig = {
+  apiKey: "AIzaSyB9a79xx2cjHijpjky7jYn0gYsy3WaaDsk",
+  authDomain: "app-animes-63d30.firebaseapp.com",
+  databaseURL: "https://app-animes-63d30-default-rtdb.firebaseio.com",
+  projectId: "app-animes-63d30",
+  storageBucket: "app-animes-63d30.firebasestorage.app",
+  messagingSenderId: "378450975564",
+  appId: "1:378450975564:web:e11cc812313a35a9074de9",
+  measurementId: "G-6WQNZN31Q9"
+};
+
+
 
     // CONFIG TMDB
     const TMDB_API_KEY = "bc95b6af369fb2144133c068ecea8810";
@@ -883,6 +893,12 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const auth = firebase.auth();
+
+    const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+googleProvider.setCustomParameters({
+  prompt: "select_account"
+});
     
     // Variables globales
     let editandoNodo = false;
@@ -893,30 +909,148 @@
     let tmdbCache = {}; // Cache para datos de TMDB
 
     // LOGIN
-    function iniciarSesion() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const loginMessage = document.getElementById("loginMessage");
+    
+async function iniciarSesion() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const loginMessage = document.getElementById("loginMessage");
 
-      if (!email || !password) {
-        mostrarMensaje(loginMessage, "⚠️ Ingresa email y contraseña", "error");
+  if (!email || !password) {
+    mostrarMensaje(
+      loginMessage,
+      "Ingresa tu correo y contraseña.",
+      "error"
+    );
+    return;
+  }
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+
+    mostrarMensaje(
+      loginMessage,
+      "Inicio de sesión correcto.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Error de acceso:", error.code, error.message);
+
+    const errores = {
+      "auth/invalid-email": "El correo no es válido.",
+      "auth/user-not-found": "No existe una cuenta con ese correo.",
+      "auth/wrong-password": "Contraseña incorrecta.",
+      "auth/invalid-credential": "Correo o contraseña incorrectos.",
+      "auth/user-disabled": "Esta cuenta está deshabilitada.",
+      "auth/too-many-requests": "Demasiados intentos. Intenta más tarde.",
+      "auth/network-request-failed": "Comprueba tu conexión a Internet.",
+      "auth/operation-not-allowed": "El acceso por correo está deshabilitado."
+    };
+
+    mostrarMensaje(
+      loginMessage,
+      errores[error.code] || "Error de Firebase: " + error.code,
+      "error"
+    );
+  }
+}
+
+
+//////////////////////////
+
+async function iniciarSesionGoogle() {
+  const loginMessage = document.getElementById("loginMessage");
+
+  try {
+    const resultado = await auth.signInWithPopup(googleProvider);
+    const usuario = resultado.user;
+
+    console.log("Google conectado:", usuario.email);
+
+    const tienePassword = usuario.providerData.some(
+      proveedor => proveedor.providerId === "password"
+    );
+
+    if (!tienePassword) {
+      const password = prompt(
+        "Google conectado correctamente.\n\n" +
+        "Crea una contraseña para acceder también con correo.\n" +
+        "Debe tener al menos 6 caracteres."
+      );
+
+      if (password === null) {
+        mostrarMensaje(
+          loginMessage,
+          "Acceso con Google correcto. Puedes vincular una contraseña después.",
+          "success"
+        );
         return;
       }
 
-      auth.signInWithEmailAndPassword(email, password)
-        .then((userCredential) => {
-          mostrarMensaje(loginMessage, "✅ Sesión iniciada correctamente", "success");
-          document.getElementById("userEmail").textContent = userCredential.user.email;
-          
-          document.getElementById("loginContainer").style.display = "none";
-          document.getElementById("mainContent").style.display = "flex";
-          cargarNodos();
-        })
-        .catch(error => {
-          console.error(error);
-          mostrarMensaje(loginMessage, "❌ Email o contraseña incorrectos", "error");
-        });
+      if (password.length < 6) {
+        mostrarMensaje(
+          loginMessage,
+          "La contraseña debe tener al menos 6 caracteres.",
+          "error"
+        );
+        return;
+      }
+
+      const confirmar = prompt("Confirma tu nueva contraseña:");
+
+      if (password !== confirmar) {
+        mostrarMensaje(
+          loginMessage,
+          "Las contraseñas no coinciden.",
+          "error"
+        );
+        return;
+      }
+
+      const credencial = firebase.auth.EmailAuthProvider.credential(
+        usuario.email,
+        password
+      );
+
+      await usuario.linkWithCredential(credencial);
+
+      mostrarMensaje(
+        loginMessage,
+        "Google y correo con contraseña vinculados correctamente.",
+        "success"
+      );
+
+    } else {
+      mostrarMensaje(
+        loginMessage,
+        "Sesión iniciada correctamente con Google.",
+        "success"
+      );
     }
+
+  } catch (error) {
+    console.error("Error Google:", error.code, error.message);
+
+    const errores = {
+      "auth/popup-closed-by-user": "Cerraste la ventana de Google.",
+      "auth/popup-blocked": "El navegador bloqueó la ventana emergente.",
+      "auth/unauthorized-domain": "El dominio no está autorizado en Firebase.",
+      "auth/account-exists-with-different-credential":
+        "Ya existe una cuenta con ese correo y otro método de acceso.",
+      "auth/credential-already-in-use":
+        "Esta contraseña o credencial ya está vinculada a otra cuenta.",
+      "auth/email-already-in-use":
+        "Ese correo ya está asociado a otra cuenta."
+    };
+
+    mostrarMensaje(
+      loginMessage,
+      errores[error.code] || "Error de Google: " + error.code,
+      "error"
+    );
+  }
+}
+
 
     // BUSCAR PELÍCULA EN TMDB
     async function buscarPelicula() {
