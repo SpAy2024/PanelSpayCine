@@ -330,7 +330,7 @@
     });
 
     async function tmdbFetch(path) {
-      if (!TMDB_API_KEY || TMDB_API_KEY === "PEGA_AQUI_TU_API_KEY_DE_TMDB") {
+      if (!TMDB_API_KEY || TMDB_API_KEY === "bc95b6af369fb2144133c068ecea8810") {
         throw new Error("Falta configurar TMDB_API_KEY. Copia la clave que ya utilizabas en tu archivo anterior.");
       }
       const separator = path.includes("?") ? "&" : "?";
