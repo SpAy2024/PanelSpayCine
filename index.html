@@ -156,7 +156,13 @@
         <div class="panel">
           <h2 class="panel-title">Datos de la película</h2>
           <div class="form-grid">
-            <div class="field"><label for="numeroNodo">Número de nodo</label><input id="numeroNodo" type="number" min="1" placeholder="Ej. 16"></div>
+            <div class="field"><label for="numeroNodo">Número de nodo</label><input
+    id="numeroNodo"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Ej. 16"
+></div>
             <div class="field"><label for="idPelicula">ID de TMDB</label><input id="idPelicula" type="number" min="1" placeholder="ID de la película"></div>
             <div class="field"><label for="calidad">Calidad / servidor</label><input id="calidad" type="text" placeholder="Ej. 1080p, HD, 4K"></div>
           </div>
@@ -439,20 +445,20 @@ async function guardarNodo() {
         );
     }
 
-    const numeroTexto = campoNumero.value.trim();
-    const id = campoId.value.trim();
-    const calidad = campoCalidad.value.trim();
+    const numeroNumerico = parseInt(numeroTexto, 10);
 
-    const numeroNumerico = Number(numeroTexto);
-    const idNumerico = Number(id);
-
-    if (!currentUser) {
-        return mostrarMensaje(
-            "mensajeEstado",
-            "Debes iniciar sesión.",
-            "error"
-        );
-    }
+if (
+    numeroTexto === "" ||
+    isNaN(numeroNumerico) ||
+    numeroNumerico < 1
+) {
+    campoNumero.focus();
+    return mostrarMensaje(
+        "mensajeEstado",
+        "Introduce un número de nodo válido.",
+        "error"
+    );
+}
 
     // Validar número de nodo
     if (
