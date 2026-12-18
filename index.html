@@ -421,38 +421,109 @@
       return await tmdbFetch(`/movie/${encodeURIComponent(id)}`);
     }
 
-    async function guardarNodo() {
-      if (cargando) return;
-      const numero = document.getElementById("numeroNodo").value.trim();
-      const id = document.getElementById("idPelicula").value.trim();
-      const calidad = document.getElementById("calidad").value.trim();
-      if (!currentUser) return mostrarMensaje("mensajeEstado", "Debes iniciar sesión.", "error");
-      if (!numero || Number(numero) < 1 || !id || !calidad) return mostrarMensaje("mensajeEstado", "Completa número de nodo, ID TMDB y calidad.", "error");
-      cargando = true;
-      const btn = document.getElementById("btnGuardar");
-      btn.disabled = true;
-      try {
+    
+async function guardarNodo() {
+    if (cargando) return;
+
+    const campoNumero = document.getElementById("numeroNodo");
+    const campoId = document.getElementById("idPelicula");
+    const campoCalidad = document.getElementById("calidad");
+    const btn = document.getElementById("btnGuardar");
+
+    if (!campoNumero || !campoId || !campoCalidad) {
+        console.error("No se encontraron los campos del formulario.");
+        return mostrarMensaje(
+            "mensajeEstado",
+            "Error: no se encontraron los campos del formulario.",
+            "error"
+        );
+    }
+
+    const numero = campoNumero.value.trim();
+    const id = campoId.value.trim();
+    const calidad = campoCalidad.value.trim();
+
+    if (!currentUser) {
+        return mostrarMensaje(
+            "mensajeEstado",
+            "Debes iniciar sesión.",
+            "error"
+        );
+    }
+
+    if (!numero || !/^[1-9]\d*$/.test(numero)) {
+        campoNumero.focus();
+        return mostrarMensaje(
+            "mensajeEstado",
+            "Introduce un número de nodo válido.",
+            "error"
+        );
+    }
+
+    if (!id || !/^\d+$/.test(id)) {
+        campoId.focus();
+        return mostrarMensaje(
+            "mensajeEstado",
+            "Introduce un ID TMDB válido.",
+            "error"
+        );
+    }
+
+    if (!calidad) {
+        campoCalidad.focus();
+        return mostrarMensaje(
+            "mensajeEstado",
+            "Selecciona una calidad.",
+            "error"
+        );
+    }
+
+    cargando = true;
+
+    if (btn) btn.disabled = true;
+
+    try {
         const movieData = await obtenerDatosPelicula(id);
+
+        if (!movieData || !movieData.title) {
+            throw new Error("No se encontraron los datos de esta película en TMDB.");
+        }
+
         const datos = {
-          Id: Number(id),
-          Calidad: calidad,
-          Titulo: movieData.title || "Desconocido",
-          Poster: movieData.poster_path || null,
-          Usuario: currentUser.uid,
-          Email: currentUser.email || "",
-          Fecha: new Date().toISOString()
+            Id: Number(id),
+            Calidad: calidad,
+            Titulo: movieData.title,
+            Poster: movieData.poster_path || null,
+            Usuario: currentUser.uid,
+            Email: currentUser.email || "",
+            Fecha: new Date().toISOString()
         };
+
         await db.ref("NuevaPeli/" + numero).set(datos);
-        mostrarMensaje("mensajeEstado", "Película guardada correctamente en el nodo " + numero + ".", "success");
+
+        mostrarMensaje(
+            "mensajeEstado",
+            "¡Película guardada correctamente en el nodo " + numero + "!",
+            "success"
+        );
+
         limpiarFormulario(false);
         await cargarNodos();
-      } catch (error) {
-        mostrarMensaje("mensajeEstado", error.message || "No se pudo guardar el registro.", "error");
-      } finally {
+
+    } catch (error) {
+        console.error("Error al guardar película:", error);
+
+        mostrarMensaje(
+            "mensajeEstado",
+            error.message || "No se pudo guardar el registro.",
+            "error"
+        );
+
+    } finally {
         cargando = false;
-        btn.disabled = false;
-      }
+        if (btn) btn.disabled = false;
     }
+}
 
     async function cargarNodos() {
       if (!currentUser) return;
