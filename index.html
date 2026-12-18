@@ -159,10 +159,10 @@
             <div class="field"><label for="numeroNodo">Número de nodo</label><input
     id="numeroNodo"
     type="number"
-    min="1"
     step="1"
-    placeholder="Ej. 16"
-></div>
+    placeholder="Ej. -1466"
+>
+</div>
             <div class="field"><label for="idPelicula">ID de TMDB</label><input id="idPelicula" type="number" min="1" placeholder="ID de la película"></div>
             <div class="field"><label for="calidad">Calidad / servidor</label><input
     id="calidad"
@@ -455,13 +455,17 @@ async function guardarNodo() {
     }
 
     if (
-        numeroTexto === "" ||
-        !Number.isSafeInteger(numeroNumerico) ||
-        numeroNumerico < 1
-    ) {
-        campoNumero.focus();
-        return mostrarMensaje("mensajeEstado", "Introduce un número de nodo válido.", "error");
-    }
+    numeroTexto === "" ||
+    !Number.isSafeInteger(numeroNumerico) ||
+    numeroNumerico === 0
+) {
+    campoNumero.focus();
+    return mostrarMensaje(
+        "mensajeEstado",
+        "Introduce un número de nodo válido. Se permiten números positivos y negativos, excepto cero.",
+        "error"
+    );
+}
 
     if (
         id === "" ||
