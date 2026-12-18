@@ -164,7 +164,12 @@
     placeholder="Ej. 16"
 ></div>
             <div class="field"><label for="idPelicula">ID de TMDB</label><input id="idPelicula" type="number" min="1" placeholder="ID de la película"></div>
-            <div class="field"><label for="calidad">Calidad / servidor</label><input id="calidad" type="text" placeholder="Ej. 1080p, HD, 4K"></div>
+            <div class="field"><label for="calidad">Calidad / servidor</label><input
+    id="calidad"
+    type="text"
+    placeholder="Ej. hd, fhd, cam"
+    maxlength="100"
+></div>
           </div>
           <div class="actions"><button class="btn btn-secondary" onclick="buscarPelicula()">Buscar por ID / populares</button><button class="btn btn-primary" id="btnGuardar" onclick="guardarNodo()">Guardar película</button><button class="btn btn-ghost" onclick="limpiarFormulario()">Limpiar</button></div>
           <div id="mensajeEstado" class="message"></div>
@@ -467,10 +472,10 @@ async function guardarNodo() {
         return mostrarMensaje("mensajeEstado", "Introduce un ID TMDB válido.", "error");
     }
 
-    if (calidad === "") {
-        campoCalidad.focus();
-        return mostrarMensaje("mensajeEstado", "Completa la calidad de la película.", "error");
-    }
+    if (!calidad.trim()) {
+    campoCalidad.focus();
+    return mostrarMensaje("mensajeEstado", "Ingresa la calidad o servidor.", "error");
+}
 
     const numero = String(numeroNumerico);
 
