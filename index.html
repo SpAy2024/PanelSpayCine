@@ -340,19 +340,31 @@
       }
     });
 
-    async function tmdbFetch(path) {
-      if (!TMDB_API_KEY || TMDB_API_KEY === "bc95b6af369fb2144133c068ecea8810") {
-        throw new Error("Falta configurar TMDB_API_KEY. Copia la clave que ya utilizabas en tu archivo anterior.");
-      }
-      const separator = path.includes("?") ? "&" : "?";
-      const response = await fetch(`${TMDB_BASE}${path}${separator}api_key=${encodeURIComponent(TMDB_API_KEY)}&language=es-ES`);
-      if (!response.ok) {
-        let detail = "";
-        try { detail = (await response.json()).status_message || ""; } catch (_) {}
-        throw new Error(detail || `TMDB respondió con error ${response.status}.`);
-      }
-      return response.json();
+    
+async function tmdbFetch(path) {
+    if (!TMDB_API_KEY || !TMDB_API_KEY.trim()) {
+        throw new Error("Falta configurar TMDB_API_KEY.");
     }
+
+    const separator = path.includes("?") ? "&" : "?";
+
+    const response = await fetch(
+        `${TMDB_BASE}${path}${separator}api_key=${encodeURIComponent(TMDB_API_KEY)}&language=es-ES`
+    );
+
+    if (!response.ok) {
+        let detail = "";
+        try {
+            detail = (await response.json()).status_message || "";
+        } catch (_) {}
+
+        throw new Error(detail || `TMDB respondió con error ${response.status}.`);
+    }
+
+    return response.json();
+}
+
+
 
     async function buscarPelicula() {
       const id = document.getElementById("idPelicula").value.trim();
